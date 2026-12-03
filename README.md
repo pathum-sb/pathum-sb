@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pathum-sb"><img src="./assets/social/portfolio.svg" width="38" height="38" alt="Visit my GitHub profile" title="Visit my GitHub profile" /></a>
+  <a href="https://pathum-sanjaya-bandara.vercel.app/"><img src="./assets/social/portfolio.svg" width="38" height="38" alt="Visit my portfolio" title="Visit my portfolio" /></a>
   &nbsp;
   <a href="https://www.linkedin.com/in/pathumsanjaya"><img src="./assets/social/linkedin.svg" width="38" height="38" alt="LinkedIn" /></a>
   &nbsp;
