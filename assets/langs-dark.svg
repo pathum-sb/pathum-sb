@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="437" height="270" viewBox="0 0 437 270" fill="none" role="img" aria-labelledby="titleId descId">
+  <title id="titleId">Language Breakdown</title>
+  <desc id="descId">TypeScript 38.29%, JavaScript 31.07%, CSS 12.60%, HTML 10.37%, Kotlin 7.67%</desc>
+  <style>
+    .header {
+      font: 600 22px 'Segoe UI', Ubuntu, Sans-Serif;
+      fill: #3B82F6;
+    }
+    .lang-name {
+      font: 400 15px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif;
+      fill: #FFFFFF;
+    }
+    .lang-pct {
+      font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif;
+      fill: #94A3B8;
+    }
+  </style>
+  <rect data-testid="card-bg" x="0.5" y="0.5" rx="4.5" width="436" height="269" fill="#09142E" />
+  <g data-testid="card-title" transform="translate(36, 43)">
+    <text x="0" y="0" class="header">Language Breakdown</text>
+  </g>
+  <g data-testid="lang-legend">
+    <g transform="translate(36, 88)">
+      <circle cx="6" cy="-5" r="6" fill="#3178c6" />
+      <text x="20" y="0" class="lang-name">TypeScript</text>
+      <text x="195" y="0" class="lang-pct" text-anchor="end">38.29%</text>
+    </g>
+    <g transform="translate(36, 123)">
+      <circle cx="6" cy="-5" r="6" fill="#f1e05a" />
+      <text x="20" y="0" class="lang-name">JavaScript</text>
+      <text x="195" y="0" class="lang-pct" text-anchor="end">31.07%</text>
+    </g>
+    <g transform="translate(36, 158)">
+      <circle cx="6" cy="-5" r="6" fill="#663399" />
+      <text x="20" y="0" class="lang-name">CSS</text>
+      <text x="195" y="0" class="lang-pct" text-anchor="end">12.60%</text>
+    </g>
+    <g transform="translate(36, 193)">
+      <circle cx="6" cy="-5" r="6" fill="#e34c26" />
+      <text x="20" y="0" class="lang-name">HTML</text>
+      <text x="195" y="0" class="lang-pct" text-anchor="end">10.37%</text>
+    </g>
+    <g transform="translate(36, 228)">
+      <circle cx="6" cy="-5" r="6" fill="#A97BFF" />
+      <text x="20" y="0" class="lang-name">Kotlin</text>
+      <text x="195" y="0" class="lang-pct" text-anchor="end">7.67%</text>
+    </g>
+  </g>
+  <g data-testid="lang-donut">
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#162544" stroke-width="22.0" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#3178c6" stroke-width="22.0" stroke-dasharray="142.848 376.991" stroke-dashoffset="-0.000" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#f1e05a" stroke-width="22.0" stroke-dasharray="115.617 376.991" stroke-dashoffset="-144.348" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#663399" stroke-width="22.0" stroke-dasharray="46.005 376.991" stroke-dashoffset="-261.466" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#e34c26" stroke-width="22.0" stroke-dasharray="37.593 376.991" stroke-dashoffset="-308.971" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#A97BFF" stroke-width="22.0" stroke-dasharray="27.428 376.991" stroke-dashoffset="-348.063" transform="rotate(-90 330.0 152.0)" />
+  </g>
+</svg>

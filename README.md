@@ -207,9 +207,9 @@
   <img src="./assets/stats-light.svg" width="360" alt="GitHub statistics for stars, commit contributions, pull requests, and repositories contributed to, with GitHub logo" />
 </picture>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs?username=pathum-sb&amp;layout=donut&amp;langs_count=5&amp;card_width=300&amp;custom_title=Language%20Breakdown&amp;hide_border=true&amp;disable_animations=true&amp;size_weight=0.5&amp;count_weight=0.5&amp;bg_color=09142E&amp;title_color=3B82F6&amp;text_color=FFFFFF" />
-  <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api/top-langs?username=pathum-sb&amp;layout=donut&amp;langs_count=5&amp;card_width=300&amp;custom_title=Language%20Breakdown&amp;hide_border=true&amp;disable_animations=true&amp;size_weight=0.5&amp;count_weight=0.5&amp;bg_color=FFFFFF&amp;title_color=0066FF&amp;text_color=0B1F4B" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs?username=pathum-sb&amp;layout=donut&amp;langs_count=5&amp;card_width=300&amp;custom_title=Language%20Breakdown&amp;hide_border=true&amp;disable_animations=true&amp;size_weight=0.5&amp;count_weight=0.5&amp;bg_color=FFFFFF&amp;title_color=0066FF&amp;text_color=0B1F4B" width="360" alt="Programming language donut chart with percentages" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/langs-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/langs-light.svg" />
+  <img src="./assets/langs-light.svg" width="360" alt="Programming language donut chart with percentages" />
 </picture>
 </div>
 
