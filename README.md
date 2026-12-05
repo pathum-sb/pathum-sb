@@ -75,7 +75,12 @@
   <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=cs&amp;theme=light" />
   <img src="https://skillicons.dev/icons?i=cs&amp;theme=light" width="38" alt="C#" />
 </picture>
-<br /><sub>TypeScript · JavaScript · Python · C#</sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=kotlin&amp;theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=kotlin&amp;theme=light" />
+  <img src="https://skillicons.dev/icons?i=kotlin&amp;theme=light" width="38" alt="Kotlin" />
+</picture>
+<br /><sub>TypeScript · JavaScript · Python · C# · Kotlin</sub>
     </td>
   </tr>
   <tr>
@@ -188,7 +193,12 @@
   <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=vscode&amp;theme=light" />
   <img src="https://skillicons.dev/icons?i=vscode&amp;theme=light" width="38" alt="VS Code" />
 </picture>
-<br /><sub>Git · GitHub · Jest · Linux · Figma · VS Code</sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=androidstudio&amp;theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=androidstudio&amp;theme=light" />
+  <img src="https://skillicons.dev/icons?i=androidstudio&amp;theme=light" width="38" alt="Android Studio" />
+</picture>
+<br /><sub>Git · GitHub · Jest · Linux · Figma · VS Code · Android Studio</sub>
     </td>
   </tr>
 </table>
