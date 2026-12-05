@@ -193,7 +193,7 @@
   <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=vscode&amp;theme=light" />
   <img src="https://skillicons.dev/icons?i=vscode&amp;theme=light" width="38" alt="VS Code" />
 </picture>
-<img src="./assets/android-studio-icon.png" width="38" height="38" alt="Android Studio" title="Android Studio" />
+<img src="https://cdn.simpleicons.org/androidstudio/3DDC84" width="38" height="38" alt="Android Studio" title="Android Studio" />
 <br /><sub>Git · GitHub · Jest · Linux · Figma · VS Code · Android Studio</sub>
     </td>
   </tr>
