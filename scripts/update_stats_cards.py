@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Refresh themed GitHub stats cards while keeping the logo separate from the rank ring."""
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import json
 import os
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
 
@@ -18,6 +20,17 @@ THEMES = {
 }
 SVG_NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG_NS)
+MAX_FETCH_ATTEMPTS = 4
+RETRYABLE_HTTP_STATUSES = {408, 425, 429, 500, 502, 503, 504}
+RETRY_BACKOFF_SECONDS = (1, 2, 4)
+
+
+class CardUnavailable(RuntimeError):
+    """Raised when the card provider stays unavailable after bounded retries."""
+
+
+class InvalidCardSvg(RuntimeError):
+    """Raised when a provider response is not a usable stats-card SVG."""
 
 
 def get_token() -> str:
@@ -27,11 +40,11 @@ def get_token() -> str:
     return subprocess.check_output(["gh", "auth", "token"], text=True).strip()
 
 
-def graphql(query: str) -> dict:
+def graphql(query: str, token: str) -> dict:
     request = Request(
         "https://api.github.com/graphql",
         data=json.dumps({"query": query}).encode(),
-        headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
     )
     with urlopen(request, timeout=30) as response:
         payload = json.load(response)
@@ -40,89 +53,45 @@ def graphql(query: str) -> dict:
     return payload["data"]["user"]
 
 
-def summarize(lines: list[str]) -> None:
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        with open(summary, "a", encoding="utf-8") as handle:
-            handle.write("\n".join(lines) + "\n")
+def fetch_card_svg(url: str) -> str:
+    """Fetch a card, retrying temporary HTTP and network failures with bounded backoff."""
+    for attempt in range(MAX_FETCH_ATTEMPTS):
+        try:
+            with urlopen(url, timeout=30) as response:
+                try:
+                    svg = response.read().decode("utf-8")
+                except UnicodeDecodeError as error:
+                    raise InvalidCardSvg("provider returned non-UTF-8 content") from error
+            if "Something went wrong" in svg:
+                raise InvalidCardSvg("provider returned an error page")
+            return svg
+        except HTTPError as error:
+            if error.code not in RETRYABLE_HTTP_STATUSES:
+                raise
+            failure = error
+        except (URLError, TimeoutError, ConnectionError) as error:
+            failure = error
+
+        if attempt < MAX_FETCH_ATTEMPTS - 1:
+            delay = RETRY_BACKOFF_SECONDS[min(attempt, len(RETRY_BACKOFF_SECONDS) - 1)]
+            print(
+                f"Stats-card provider temporarily unavailable ({failure}); retrying in {delay}s "
+                f"({attempt + 1}/{MAX_FETCH_ATTEMPTS - 1})",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+
+    raise CardUnavailable(f"provider unavailable after {MAX_FETCH_ATTEMPTS} attempts: {failure}")
 
 
-TOKEN = get_token()
-now = datetime.now(timezone.utc)
-year = now.year
-stamp = now.strftime("%d %b %Y %H:%M UTC")
+def find_required(root: ET.Element, predicate, description: str) -> ET.Element:
+    element = next((item for item in root.iter() if predicate(item)), None)
+    if element is None:
+        raise InvalidCardSvg(f"provider SVG omitted required {description}")
+    return element
 
-# Discover the account's start year instead of hard-coding it.
-meta = graphql(f'query {{ user(login:"{LOGIN}") {{ createdAt }} }}')
-start_year = int(meta["createdAt"][:4])
-years = list(range(start_year, year + 1))
 
-year_queries = " ".join(
-    f'''y{y}: contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{y}-12-31T23:59:59Z") {{
-      totalCommitContributions
-      commitContributionsByRepository(maxRepositories: 100) {{ repository {{ nameWithOwner }} }}
-      pullRequestContributionsByRepository(maxRepositories: 100) {{ repository {{ nameWithOwner }} }}
-      issueContributionsByRepository(maxRepositories: 100) {{ repository {{ nameWithOwner }} }}
-      pullRequestReviewContributionsByRepository(maxRepositories: 100) {{ repository {{ nameWithOwner }} }}
-    }}'''
-    for y in years
-)
-query = f'''query {{ user(login:"{LOGIN}") {{
-  pullRequests {{ totalCount }}
-  repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER) {{
-    totalCount
-    pageInfo {{ hasNextPage endCursor }}
-    nodes {{ stargazerCount }}
-  }}
-  {year_queries}
-}} }}'''
-user = graphql(query)
-
-# The star total must not silently stop at the first 100 repositories.
-starred_repos = [repo["stargazerCount"] for repo in user["repositories"]["nodes"]]
-page_info = user["repositories"]["pageInfo"]
-while page_info["hasNextPage"]:
-    cursor = json.dumps(page_info["endCursor"])
-    page = graphql(
-        f'''query {{ user(login:"{LOGIN}") {{
-          repositories(first:100,after:{cursor},privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER) {{
-            pageInfo {{ hasNextPage endCursor }}
-            nodes {{ stargazerCount }}
-          }}
-        }} }}'''
-    )["repositories"]
-    starred_repos.extend(repo["stargazerCount"] for repo in page["nodes"])
-    page_info = page["pageInfo"]
-
-contributed_repositories = set()
-for y in years:
-    collection = user[f"y{y}"]
-    for key in (
-        "commitContributionsByRepository",
-        "pullRequestContributionsByRepository",
-        "issueContributionsByRepository",
-        "pullRequestReviewContributionsByRepository",
-    ):
-        contributed_repositories.update(item["repository"]["nameWithOwner"] for item in collection[key])
-
-metrics = {
-    "stars": sum(starred_repos),
-    "commits": sum(user[f"y{y}"]["totalCommitContributions"] for y in years),
-    "prs": user["pullRequests"]["totalCount"],
-    "contribs": len(contributed_repositories),
-}
-
-summarize([
-    "### GitHub stats",
-    f"- Updated: {stamp}",
-    f"- Stars: **{metrics['stars']}**",
-    f"- Commit contributions ({start_year}–{year}): **{metrics['commits']}**",
-    f"- Pull requests: **{metrics['prs']}**",
-    f"- Repositories contributed to: **{metrics['contribs']}**",
-    "",
-])
-
-for theme, colors in THEMES.items():
+def _refresh_card(theme: str, colors: dict, metrics: dict[str, int]) -> None:
     params = {
         "username": LOGIN,
         "show_icons": "true",
@@ -140,32 +109,31 @@ for theme, colors in THEMES.items():
     url = "https://github-readme-stats.vercel.app/api?" + urlencode(params)
     target = ROOT / "assets" / f"stats-{theme}.svg"
     try:
-        with urlopen(url, timeout=30) as response:
-            svg = response.read().decode("utf-8")
-        if "Something went wrong" in svg:
-            raise RuntimeError("Stats service error")
-    except Exception as error:
+        svg = fetch_card_svg(url)
+    except CardUnavailable as error:
         print(
             f"::warning file=assets/stats-{theme}.svg::Could not refresh card ({error}); "
-            "keeping the previous SVG",
+            "skipping this card and keeping the previous SVG",
             file=sys.stderr,
         )
-        svg = target.read_text(encoding="utf-8")
+        return
+
     root = ET.fromstring(svg)
-    style = next(el for el in root.iter() if el.tag == f"{{{SVG_NS}}}style")
+    style = find_required(root, lambda el: el.tag == f"{{{SVG_NS}}}style", "style element")
+    if style.text is None:
+        raise InvalidCardSvg("provider SVG has an empty style element")
     style.text = style.text.replace("font: 600 18px", "font: 600 22px")
     style.text = style.text.replace("font: 600 14px", "font: 400 18px")
     style.text = style.text.replace(".stat { font-size:12px; }", ".stat { font-size:18px; }")
-    title = next(el for el in root.iter() if el.get("data-testid") == "card-title")
+    title = find_required(root, lambda el: el.get("data-testid") == "card-title", "card title")
     title.set("transform", "translate(36, 43)")
-    body = next(el for el in root.iter() if el.get("data-testid") == "main-card-body")
+    body = find_required(root, lambda el: el.get("data-testid") == "main-card-body", "main card body")
     body.set("transform", "translate(0, 80)")
-    logo = next((el for el in root.iter() if el.get("data-testid") == "github-rank-icon"), None)
-    if logo is None:
-        raise RuntimeError(f"Stats service did not return the GitHub logo for {theme}")
-    rank = next((el for el in root.iter() if el.get("data-testid") == "rank-circle"), None)
-    if rank is None:
-        raise RuntimeError(f"Stats service did not return the rank group for {theme}")
+    logo = find_required(root, lambda el: el.get("data-testid") == "github-rank-icon", "GitHub logo")
+    rank = find_required(root, lambda el: el.get("data-testid") == "rank-circle", "rank group")
+    for name in metrics:
+        find_required(root, lambda el, name=name: el.get("data-testid") == name, f"{name} stat")
+
     rank.set("transform", "translate(375, 60)")
     for child in list(rank):
         if child.tag == f"{{{SVG_NS}}}circle":
@@ -203,7 +171,109 @@ for theme, colors in THEMES.items():
                 f"Stars: {metrics['stars']}, Commit contributions: {metrics['commits']}, "
                 f"Pull requests: {metrics['prs']}, Repositories contributed to: {metrics['contribs']}"
             )
-    if not all(name in svg for name in ("Total Stars", "Total Commits", "Total PRs", "Contributed to")):
-        raise RuntimeError(f"Stats service omitted a required stat for {theme}")
+
     target.write_bytes(ET.tostring(root, encoding="utf-8", xml_declaration=True))
     print(f"Updated {target.relative_to(ROOT)}")
+
+
+def refresh_card(theme: str, colors: dict, metrics: dict[str, int]) -> None:
+    try:
+        _refresh_card(theme, colors, metrics)
+    except (InvalidCardSvg, ET.ParseError) as error:
+        print(
+            f"::warning file=assets/stats-{theme}.svg::Could not refresh card ({error}); "
+            "skipping this card and keeping the previous SVG",
+            file=sys.stderr,
+        )
+
+
+def summarize(lines: list[str]) -> None:
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+
+
+def main() -> None:
+    token = get_token()
+    now = datetime.now(timezone.utc)
+    year = now.year
+    stamp = now.strftime("%d %b %Y %H:%M UTC")
+
+    # Discover the account's start year instead of hard-coding it.
+    meta = graphql(f'query {{ user(login:"{LOGIN}") {{ createdAt }} }}', token)
+    start_year = int(meta["createdAt"][:4])
+    years = list(range(start_year, year + 1))
+
+    year_queries = " ".join(
+        f'''y{y}: contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{y}-12-31T23:59:59Z") {{
+          totalCommitContributions
+          commitContributionsByRepository(maxRepositories: 100) {{ repository {{ nameWithOwner }} }}
+          pullRequestContributionsByRepository(maxRepositories: 100) {{ repository {{ nameWithOwner }} }}
+          issueContributionsByRepository(maxRepositories: 100) {{ repository {{ nameWithOwner }} }}
+          pullRequestReviewContributionsByRepository(maxRepositories: 100) {{ repository {{ nameWithOwner }} }}
+        }}'''
+        for y in years
+    )
+    query = f'''query {{ user(login:"{LOGIN}") {{
+      pullRequests {{ totalCount }}
+      repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER) {{
+        totalCount
+        pageInfo {{ hasNextPage endCursor }}
+        nodes {{ stargazerCount }}
+      }}
+      {year_queries}
+    }} }}'''
+    user = graphql(query, token)
+
+    # The star total must not silently stop at the first 100 repositories.
+    starred_repos = [repo["stargazerCount"] for repo in user["repositories"]["nodes"]]
+    page_info = user["repositories"]["pageInfo"]
+    while page_info["hasNextPage"]:
+        cursor = json.dumps(page_info["endCursor"])
+        page = graphql(
+            f'''query {{ user(login:"{LOGIN}") {{
+              repositories(first:100,after:{cursor},privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER) {{
+                pageInfo {{ hasNextPage endCursor }}
+                nodes {{ stargazerCount }}
+              }}
+            }} }}''',
+            token,
+        )["repositories"]
+        starred_repos.extend(repo["stargazerCount"] for repo in page["nodes"])
+        page_info = page["pageInfo"]
+
+    contributed_repositories = set()
+    for y in years:
+        collection = user[f"y{y}"]
+        for key in (
+            "commitContributionsByRepository",
+            "pullRequestContributionsByRepository",
+            "issueContributionsByRepository",
+            "pullRequestReviewContributionsByRepository",
+        ):
+            contributed_repositories.update(item["repository"]["nameWithOwner"] for item in collection[key])
+
+    metrics = {
+        "stars": sum(starred_repos),
+        "commits": sum(user[f"y{y}"]["totalCommitContributions"] for y in years),
+        "prs": user["pullRequests"]["totalCount"],
+        "contribs": len(contributed_repositories),
+    }
+
+    summarize([
+        "### GitHub stats",
+        f"- Updated: {stamp}",
+        f"- Stars: **{metrics['stars']}**",
+        f"- Commit contributions ({start_year}–{year}): **{metrics['commits']}**",
+        f"- Pull requests: **{metrics['prs']}**",
+        f"- Repositories contributed to: **{metrics['contribs']}**",
+        "",
+    ])
+
+    for theme, colors in THEMES.items():
+        refresh_card(theme, colors, metrics)
+
+
+if __name__ == "__main__":
+    main()
