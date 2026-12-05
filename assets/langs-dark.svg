@@ -49,10 +49,10 @@
   </g>
   <g data-testid="lang-donut">
     <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#162544" stroke-width="22.0" />
-    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#3178c6" stroke-width="22.0" stroke-dasharray="142.848 376.991" stroke-dashoffset="-0.000" transform="rotate(-90 330.0 152.0)" />
-    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#f1e05a" stroke-width="22.0" stroke-dasharray="115.617 376.991" stroke-dashoffset="-144.348" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#3178c6" stroke-width="22.0" stroke-dasharray="142.849 376.991" stroke-dashoffset="-0.000" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#f1e05a" stroke-width="22.0" stroke-dasharray="115.617 376.991" stroke-dashoffset="-144.349" transform="rotate(-90 330.0 152.0)" />
     <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#663399" stroke-width="22.0" stroke-dasharray="46.005 376.991" stroke-dashoffset="-261.466" transform="rotate(-90 330.0 152.0)" />
-    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#e34c26" stroke-width="22.0" stroke-dasharray="37.593 376.991" stroke-dashoffset="-308.971" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#e34c26" stroke-width="22.0" stroke-dasharray="37.592 376.991" stroke-dashoffset="-308.971" transform="rotate(-90 330.0 152.0)" />
     <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#A97BFF" stroke-width="22.0" stroke-dasharray="27.428 376.991" stroke-dashoffset="-348.063" transform="rotate(-90 330.0 152.0)" />
   </g>
 </svg>
