@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" width="437" height="270" viewBox="0 0 437 270" fill="none" role="img" aria-labelledby="titleId descId">
   <title id="titleId">Language Breakdown</title>
-  <desc id="descId">TypeScript 40.92%, JavaScript 29.74%, CSS 12.08%, HTML 9.92%, Kotlin 7.35%</desc>
+  <desc id="descId">TypeScript 40.92%, JavaScript 29.74%, CSS 12.08%, HTML 9.91%, Kotlin 7.35%</desc>
   <style>
     .header {
       font: 600 22px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -39,7 +39,7 @@
     <g transform="translate(36, 193)">
       <circle cx="6" cy="-5" r="6" fill="#e34c26" />
       <text x="20" y="0" class="lang-name">HTML</text>
-      <text x="195" y="0" class="lang-pct" text-anchor="end">9.92%</text>
+      <text x="195" y="0" class="lang-pct" text-anchor="end">9.91%</text>
     </g>
     <g transform="translate(36, 228)">
       <circle cx="6" cy="-5" r="6" fill="#A97BFF" />
@@ -49,10 +49,10 @@
   </g>
   <g data-testid="lang-donut">
     <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#162544" stroke-width="22.0" />
-    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#3178c6" stroke-width="22.0" stroke-dasharray="152.753 376.991" stroke-dashoffset="-0.000" transform="rotate(-90 330.0 152.0)" />
-    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#f1e05a" stroke-width="22.0" stroke-dasharray="110.607 376.991" stroke-dashoffset="-154.253" transform="rotate(-90 330.0 152.0)" />
-    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#663399" stroke-width="22.0" stroke-dasharray="44.039 376.991" stroke-dashoffset="-266.359" transform="rotate(-90 330.0 152.0)" />
-    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#e34c26" stroke-width="22.0" stroke-dasharray="35.903 376.991" stroke-dashoffset="-311.898" transform="rotate(-90 330.0 152.0)" />
-    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#A97BFF" stroke-width="22.0" stroke-dasharray="26.190 376.991" stroke-dashoffset="-349.301" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#3178c6" stroke-width="22.0" stroke-dasharray="152.768 376.991" stroke-dashoffset="-0.000" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#f1e05a" stroke-width="22.0" stroke-dasharray="110.619 376.991" stroke-dashoffset="-154.268" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#663399" stroke-width="22.0" stroke-dasharray="44.044 376.991" stroke-dashoffset="-266.388" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#e34c26" stroke-width="22.0" stroke-dasharray="35.866 376.991" stroke-dashoffset="-311.932" transform="rotate(-90 330.0 152.0)" />
+    <circle cx="330.0" cy="152.0" r="60.0" fill="none" stroke="#A97BFF" stroke-width="22.0" stroke-dasharray="26.193 376.991" stroke-dashoffset="-349.298" transform="rotate(-90 330.0 152.0)" />
   </g>
 </svg>
